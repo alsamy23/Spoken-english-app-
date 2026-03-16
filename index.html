@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakUp — AI English Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- SPLASH / API KEY SCREEN -->
+  <div id="splash" class="splash">
+    <div class="splash-inner">
+      <div class="splash-logo">
+        <span class="logo-mark">S</span>
+        <span class="logo-text">SpeakUp</span>
+      </div>
+      <h1 class="splash-headline">Your AI<br /><em>English Coach</em></h1>
+      <p class="splash-sub">Speak or type in any language. Get instant corrections,<br />fluent rewrites, and confident-sounding English.</p>
+      <div class="key-card">
+        <label class="key-label">Anthropic API Key</label>
+        <div class="key-row">
+          <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off" />
+          <button id="start-btn" onclick="startApp()">Start →</button>
+        </div>
+        <p class="key-hint">Your key stays in your browser only — never sent to any server except Anthropic.</p>
+        <p class="key-hint">Get your key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+      </div>
+      <div class="splash-features">
+        <div class="feat">🌐 Any language</div>
+        <div class="feat">🎙️ Voice input</div>
+        <div class="feat">💬 Dialogue practice</div>
+        <div class="feat">🎤 Stage speeches</div>
+        <div class="feat">📊 Progress tracking</div>
+      </div>
+    </div>
+    <div class="splash-bg-circle c1"></div>
+    <div class="splash-bg-circle c2"></div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo">
+          <span class="logo-mark sm">S</span>
+          <span class="logo-text sm">SpeakUp</span>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="fix" onclick="switchTab('fix', this)">
+            <span class="nav-icon">✦</span>
+            <span>Grammar Fix</span>
+          </button>
+          <button class="nav-item" data-tab="dialogue" onclick="switchTab('dialogue', this)">
+            <span class="nav-icon">◈</span>
+            <span>Dialogue</span>
+          </button>
+          <button class="nav-item" data-tab="stage" onclick="switchTab('stage', this)">
+            <span class="nav-icon">◉</span>
+            <span>Stage Speech</span>
+          </button>
+          <button class="nav-item" data-tab="vocab" onclick="switchTab('vocab', this)">
+            <span class="nav-icon">◐</span>
+            <span>Vocab Builder</span>
+          </button>
+          <button class="nav-item" data-tab="progress" onclick="switchTab('progress', this)">
+            <span class="nav-icon">◎</span>
+            <span>My Progress</span>
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="streak-badge" id="streak-badge">
+          <span id="streak-count">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Change key</button>
+      </div>
+    </aside>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="bnav active" data-tab="fix" onclick="switchTab('fix', this)">
+        <span>✦</span><small>Fix</small>
+      </button>
+      <button class="bnav" data-tab="dialogue" onclick="switchTab('dialogue', this)">
+        <span>◈</span><small>Talk</small>
+      </button>
+      <button class="bnav" data-tab="stage" onclick="switchTab('stage', this)">
+        <span>◉</span><small>Stage</small>
+      </button>
+      <button class="bnav" data-tab="vocab" onclick="switchTab('vocab', this)">
+        <span>◐</span><small>Vocab</small>
+      </button>
+      <button class="bnav" data-tab="progress" onclick="switchTab('progress', this)">
+        <span>◎</span><small>Progress</small>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ── TAB: GRAMMAR FIX ── -->
+      <section id="tab-fix" class="tab-pane active">
+        <div class="pane-header">
+          <h2>Grammar Fix</h2>
+          <p>Type or speak in any language — get instant fluent English</p>
+        </div>
+
+        <div class="fix-controls">
+          <div class="control-row">
+            <div class="select-wrap">
+              <label>Your language</label>
+              <select id="fix-lang">
+                <option value="auto">Auto detect</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Telugu">Telugu</option>
+                <option value="Malayalam">Malayalam</option>
+                <option value="Kannada">Kannada</option>
+                <option value="Bengali">Bengali</option>
+                <option value="Marathi">Marathi</option>
+                <option value="Punjabi">Punjabi</option>
+                <option value="Arabic">Arabic</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Portuguese">Portuguese</option>
+                <option value="Chinese">Chinese</option>
+                <option value="Japanese">Japanese</option>
+                <option value="Korean">Korean</option>
+                <option value="German">German</option>
+                <option value="Russian">Russian</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label>My level</label>
+              <select id="fix-level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate" selected>Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label>English style</label>
+              <select id="fix-style">
+                <option value="casual">Casual</option>
+                <option value="formal">Formal</option>
+                <option value="business">Business</option>
+                <option value="academic">Academic</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Examples -->
+          <div class="examples-row">
+            <span class="examples-label">Try:</span>
+            <button class="chip" onclick="fillFix('naan market ku ponnen')">naan market ku ponnen</button>
+            <button class="chip" onclick="fillFix('I am go to market yesterday')">I am go to market</button>
+            <button class="chip" onclick="fillFix('she don\'t know nothing about this')">double negative</button>
+            <button class="chip" onclick="fillFix('मुझे पानी पीना है')">मुझे पानी पीना है</button>
+            <button class="chip" onclick="fillFix('avan romba nallavana irukkan')">avan romba nalla</button>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <textarea id="fix-input" placeholder="Type anything here — your language, broken English, mixed sentences, Tanglish…" rows="4"></textarea>
+          <div class="input-actions">
+            <button class="mic-btn" id="fix-mic" onclick="toggleMic('fix-input', 'fix-mic')" title="Voice input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <button class="clear-btn" onclick="document.getElementById('fix-input').value=''; document.getElementById('fix-result').innerHTML=''">Clear</button>
+            <button class="submit-btn" id="fix-btn" onclick="runFix()">
+              Correct it <span class="arrow">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="fix-loading" class="loading-bar hidden"></div>
+        <div id="fix-result" class="result-area"></div>
+      </section>
+
+      <!-- ── TAB: DIALOGUE ── -->
+      <section id="tab-dialogue" class="tab-pane hidden">
+        <div class="pane-header">
+          <h2>Dialogue Practice</h2>
+          <p>Real conversations with instant corrections after every reply</p>
+        </div>
+
+        <div id="dia-setup">
+          <div class="scenario-grid">
+            <button class="scenario-card" onclick="startDialogue('job interview')">
+              <span class="sc-icon">💼</span>
+              <span class="sc-title">Job Interview</span>
+              <span class="sc-desc">Practice answering HR questions confidently</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('ordering food at a restaurant')">
+              <span class="sc-icon">🍽️</span>
+              <span class="sc-title">Restaurant</span>
+              <span class="sc-desc">Order food, ask about the menu, complain</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('business meeting with a client')">
+              <span class="sc-icon">📊</span>
+              <span class="sc-title">Business Meeting</span>
+              <span class="sc-desc">Present ideas, negotiate, give updates</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('doctor consultation')">
+              <span class="sc-icon">🏥</span>
+              <span class="sc-title">Doctor Visit</span>
+              <span class="sc-desc">Describe symptoms, ask questions</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('shopping at a store')">
+              <span class="sc-icon">🛍️</span>
+              <span class="sc-title">Shopping</span>
+              <span class="sc-desc">Ask for sizes, compare prices, returns</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('phone call with a customer support agent')">
+              <span class="sc-icon">📞</span>
+              <span class="sc-title">Customer Support</span>
+              <span class="sc-desc">Complain about an issue, request a refund</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('university admission interview')">
+              <span class="sc-icon">🎓</span>
+              <span class="sc-title">College Admission</span>
+              <span class="sc-desc">Talk about goals, achievements, plans</span>
+            </button>
+            <button class="scenario-card" onclick="startDialogue('casual chat with a new friend')">
+              <span class="sc-icon">☕</span>
+              <span class="sc-title">Small Talk</span>
+              <span class="sc-desc">Everyday casual English conversation</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dia-chat" class="hidden">
+          <div class="dia-topbar">
+            <div class="dia-scenario-tag" id="dia-scenario-tag">Job Interview</div>
+            <div class="dia-controls">
+              <div class="dia-score-live">Score: <span id="dia-live-score">—</span></div>
+              <button class="dia-end-btn" onclick="endDialogue()">End →</button>
+            </div>
+          </div>
+          <div class="chat-window" id="chat-window"></div>
+          <div class="chat-input-area">
+            <textarea id="dia-input" placeholder="Reply in any language…" rows="2"></textarea>
+            <div class="chat-actions">
+              <button class="mic-btn" id="dia-mic" onclick="toggleMic('dia-input','dia-mic')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="submit-btn sm" id="dia-send-btn" onclick="sendDialogue()">Send →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: STAGE SPEECH ── -->
+      <section id="tab-stage" class="tab-pane hidden">
+        <div class="pane-header">
+          <h2>Stage Speech</h2>
+          <p>Turn rough notes into powerful, polished English speeches</p>
+        </div>
+
+        <div class="stage-controls">
+          <div class="control-row">
+            <div class="select-wrap">
+              <label>Speech type</label>
+              <select id="stage-type">
+                <option value="motivational speech">Motivational</option>
+                <option value="product pitch to investors">Product Pitch</option>
+                <option value="wedding toast">Wedding Toast</option>
+                <option value="college farewell speech">Farewell Speech</option>
+                <option value="debate argument">Debate</option>
+                <option value="TED-style talk">TED Talk</option>
+                <option value="storytelling narrative">Storytelling</option>
+                <option value="business presentation">Business Pres.</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label>Duration</label>
+              <select id="stage-duration">
+                <option value="1 minute (150 words)">1 minute</option>
+                <option value="3 minutes (450 words)" selected>3 minutes</option>
+                <option value="5 minutes (750 words)">5 minutes</option>
+                <option value="10 minutes (1500 words)">10 minutes</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label>Audience</label>
+              <select id="stage-audience">
+                <option value="general public">General</option>
+                <option value="corporate professionals">Corporate</option>
+                <option value="college students">Students</option>
+                <option value="investors">Investors</option>
+                <option value="wedding guests">Wedding</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <textarea id="stage-input" placeholder="Write your key points or rough draft here — any language is fine…
+
+Example: 'I want to talk about how failing my exam changed my life. It made me work harder. I learned that failure is a teacher. Now I am successful.'" rows="7"></textarea>
+          <div class="input-actions">
+            <button class="mic-btn" id="stage-mic" onclick="toggleMic('stage-input','stage-mic')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <button class="clear-btn" onclick="document.getElementById('stage-input').value='';document.getElementById('stage-result').innerHTML=''">Clear</button>
+            <button class="submit-btn" id="stage-btn" onclick="runStage()">Polish Speech →</button>
+          </div>
+        </div>
+
+        <div id="stage-loading" class="loading-bar hidden"></div>
+        <div id="stage-result" class="result-area"></div>
+      </section>
+
+      <!-- ── TAB: VOCAB BUILDER ── -->
+      <section id="tab-vocab" class="tab-pane hidden">
+        <div class="pane-header">
+          <h2>Vocab Builder</h2>
+          <p>Learn words from your mistakes — personalized flashcards</p>
+        </div>
+
+        <div class="vocab-generate">
+          <div class="control-row">
+            <div class="select-wrap">
+              <label>Topic</label>
+              <select id="vocab-topic">
+                <option value="everyday conversation">Daily Life</option>
+                <option value="business and workplace">Business</option>
+                <option value="emotions and feelings">Emotions</option>
+                <option value="travel and tourism">Travel</option>
+                <option value="technology">Technology</option>
+                <option value="health and body">Health</option>
+                <option value="food and cooking">Food</option>
+                <option value="idioms and phrases">Idioms</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label>Level</label>
+              <select id="vocab-level">
+                <option value="beginner A1-A2">Beginner</option>
+                <option value="intermediate B1-B2" selected>Intermediate</option>
+                <option value="advanced C1-C2">Advanced</option>
+              </select>
+            </div>
+            <button class="submit-btn" id="vocab-btn" onclick="loadVocab()">Generate →</button>
+          </div>
+        </div>
+
+        <div id="vocab-loading" class="loading-bar hidden"></div>
+        <div id="vocab-cards" class="vocab-grid"></div>
+        <div id="vocab-saved" class="vocab-saved-section">
+          <h3 id="saved-title" class="hidden">Saved words</h3>
+          <div id="saved-list" class="saved-list"></div>
+        </div>
+      </section>
+
+      <!-- ── TAB: PROGRESS ── -->
+      <section id="tab-progress" class="tab-pane hidden">
+        <div class="pane-header">
+          <h2>My Progress</h2>
+          <p>Track your English journey</p>
+        </div>
+        <div id="progress-content"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
